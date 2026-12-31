@@ -42,7 +42,7 @@ ecosystem/                 # Management repository (this repo)
 | **manager** | `manager/` | `git@atomgit.com:openairymax/manager.git` | Unified configuration & lifecycle management center — 12 JSON Schemas, 15 registered skills, 14 registered agents (12 implemented + 2 planned), 3 environment overlays (dev/staging/prod), sanitizer suppressions, input-security rules, security policies, deployment templates |
 | **prompts** | `prompts/` | `git@atomgit.com:openairymax/prompts.git` | Official prompt template library — 14 templates across 4 categories (Cognition / Memory / Security / System), registry, tuner framework (scorer / evaluator / A-B testing) |
 | **markets** | `markets/` | `git@atomgit.com:openairymax/markets.git` | Official package marketplace — installable `tool` packages (e.g. `maths-toolkit`), marketplace client SDK, agent/skill contract validators & installers, package templates, reference example agents & applications |
-| **skills** | `skills/` | `git@atomgit.com:openairymax/skills.git` | Official skills — 5 Python `SkillPlugin` skills (code_review / text_summarization / security_audit / data_analysis / web_search), 5 C plugin implementations, 3 contrib skills (browser / database / github); distribution via `markets/` |
+| **skills** | `skills/` | `git@atomgit.com:openairymax/skills.git` | Official skills — 5 Python `SkillPlugin` skills (code_review / text_summarization / security_audit / data_analysis / web_search), 5 C plugin implementations; Python skills loaded via `skills.load_skill()`, C plugins by `tool_d`; distribution via `markets/` |
 | **agents** | `agents/` | `git@atomgit.com:openairymax/agents.git` | Built-in agent executors — 11 Python role agents (product_manager / architect / backend / frontend / devops / security / tester / coding / data_engineer / reviewer / analyst) + 1 Rust coding agent; each ships `contract.json` + `prompts/system.md` + an `AirymaxAgent` subclass; **orchestration** framework (Agent / Task / Tool / Storage / LLMClient + dispatching & planning strategies); mock-runnable end-to-end without API key |
 
 ## Ecosystem Architecture
@@ -85,7 +85,7 @@ Each leaf repository plays a distinct role within the ecosystem layer:
 
 - **Agent developers** — use `prompts/` and `skills/` as building blocks; install packages from `markets/`; deploy via `manager/` configs
 - **Operators** — use `manager/` deployment templates and monitoring configs for production rollouts
-- **Runtime** — `market_d` resolves packages from `markets/`; `agent_d` drives executors from `agents/`; `tool_d` loads skill plugins from `skills/plugins/`
+- **Runtime** — `market_d` resolves packages from `markets/`; `agent_d` drives executors from `agents/`; `tool_d` loads C skill plugins from `skills/plugins/`; Python skills are loaded by applications/SDK processes via `skills.load_skill()`
 - **CI / CD pipelines** — run `manager/tools/drift_detector.py` and `manager/tools/config_diff.py` as configuration validation gates
 
 > **Note**: Official hooks are provided by the SDK (`from agentrt.hooks import ...`) rather than by this repository.
