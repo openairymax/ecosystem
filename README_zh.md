@@ -58,7 +58,7 @@ ecosystem/                 # 管理仓（本仓库）
 │  manager · prompts · markets · skills · agents                    │
 ├──────────────────────────────────────────────────────────────────┤
 │  Daemon Services（守护服务层）                                    │
-│  15 个运行时守护进程（gateway_d / llm_d / tool_d / sched_d / ...） │
+│  14 个运行时守护进程（gateway_d / llm_d / tool_d / sched_d / ...） │
 ├──────────────────────────────────────────────────────────────────┤
 │  Atoms（原子层）                                                  │
 │  微核心原语（corekern / coreloopthree / syscall / ...）           │
@@ -85,7 +85,7 @@ ecosystem/                 # 管理仓（本仓库）
 
 - **Agent 开发者** — 使用 `prompts/` 和 `skills/` 作为构建块；从 `markets/` 安装分发包；通过 `manager/` 配置部署
 - **运维人员** — 使用 `manager/` 部署模板和监控配置进行生产环境部署
-- **运行时** — `market_d` 从 `markets/` 解析分发包；`agent_d` 驱动 `agents/` 的执行器；`tool_d` 只加载 `skills/plugins/` 下的 C 技能插件，Python 技能由应用/SDK 经 `skills.load_skill()` 加载
+- **运行时** — `market_d` 从 `markets/` 解析分发包；`agent_d` 驱动 `agents/` 的执行器；`tool_d` 加载安装到 `$AIRY_HOME/ecosystem/plugins/` 的 C 技能插件（安装器由 `skills/plugins/` 构建部署），Python 技能由应用/SDK 经 `skills.load_skill()` 加载
 - **CI / CD 流水线** — 运行 `manager/tools/drift_detector.py` 和 `manager/tools/config_diff.py` 作为配置验证门禁
 
 > **注意**：官方 Hook 集合由 SDK 提供（`from agentrt.hooks import ...`），不在本仓库中。
@@ -107,7 +107,7 @@ cd ecosystem
 git submodule update --remote --checkout
 
 # 验证配置文件（manager/）
-python -c "
+python3 -c "
 import json, yaml
 from jsonschema import validate
 schema = json.load(open('manager/schema/kernel-settings.schema.json'))
@@ -116,16 +116,16 @@ validate(instance=config, schema=schema)
 "
 
 # 运行运维工具集（manager/）
-python manager/tools/src/drift_detector.py --action both --output drift_report.json
+python3 manager/tools/src/drift_detector.py --action both --output drift_report.json
 
 # 运行内置 Agent 端到端示例（agents/，自动启用 Mock 模式）
-python agents/examples/run_pm.py
+python3 agents/examples/run_pm.py
 
 # 运行市场示例 Agent（markets/）
-cd markets/examples/hello-agent && python main.py
+cd markets/examples/hello-agent && python3 main.py
 
 # 运行技能测试（skills/）
-python -m pytest skills/tests/ -v
+python3 -m pytest skills/tests/ -v
 ```
 
 ## 许可证

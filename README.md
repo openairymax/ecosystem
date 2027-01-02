@@ -58,7 +58,7 @@ The ecosystem layer is the second layer of the Airymax four-layer architecture. 
 │  manager · prompts · markets · skills · agents                   │
 ├──────────────────────────────────────────────────────────────────┤
 │  Daemon Services                                                  │
-│  15 runtime daemons (gateway_d / llm_d / tool_d / sched_d / ...)  │
+│  14 runtime daemons (gateway_d / llm_d / tool_d / sched_d / ...)  │
 ├──────────────────────────────────────────────────────────────────┤
 │  Atoms                                                            │
 │  Micro-core primitives (corekern / coreloopthree / syscall / ...)│
@@ -85,7 +85,7 @@ Each leaf repository plays a distinct role within the ecosystem layer:
 
 - **Agent developers** — use `prompts/` and `skills/` as building blocks; install packages from `markets/`; deploy via `manager/` configs
 - **Operators** — use `manager/` deployment templates and monitoring configs for production rollouts
-- **Runtime** — `market_d` resolves packages from `markets/`; `agent_d` drives executors from `agents/`; `tool_d` loads C skill plugins from `skills/plugins/`; Python skills are loaded by applications/SDK processes via `skills.load_skill()`
+- **Runtime** — `market_d` resolves packages from `markets/`; `agent_d` drives executors from `agents/`; `tool_d` loads C skill plugins installed under `$AIRY_HOME/ecosystem/plugins/` (built from `skills/plugins/` by the installer); Python skills are loaded by applications/SDK processes via `skills.load_skill()`
 - **CI / CD pipelines** — run `manager/tools/drift_detector.py` and `manager/tools/config_diff.py` as configuration validation gates
 
 > **Note**: Official hooks are provided by the SDK (`from agentrt.hooks import ...`) rather than by this repository.
@@ -107,7 +107,7 @@ cd ecosystem
 git submodule update --remote --checkout
 
 # Validate a configuration file against its schema (manager/)
-python -c "
+python3 -c "
 import json, yaml
 from jsonschema import validate
 schema = json.load(open('manager/schema/kernel-settings.schema.json'))
@@ -116,16 +116,16 @@ validate(instance=config, schema=schema)
 "
 
 # Run the operations toolset (manager/)
-python manager/tools/src/drift_detector.py --action both --output drift_report.json
+python3 manager/tools/src/drift_detector.py --action both --output drift_report.json
 
 # Run a built-in agent end-to-end (agents/, mock mode auto-enabled)
-python agents/examples/run_pm.py
+python3 agents/examples/run_pm.py
 
 # Run the marketplace example agent (markets/)
-cd markets/examples/hello-agent && python main.py
+cd markets/examples/hello-agent && python3 main.py
 
 # Run skill tests (skills/)
-python -m pytest skills/tests/ -v
+python3 -m pytest skills/tests/ -v
 ```
 
 ## License
